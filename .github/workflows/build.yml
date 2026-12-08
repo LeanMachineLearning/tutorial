@@ -1,0 +1,54 @@
+name: Build and deploy the tutorial
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Cancel previous runs if a new commit is pushed to the same pull request or branch.
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write      # Deployment to GitHub Pages
+  id-token: write   # Deployment to GitHub Pages
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    name: Build the tutorial
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Fetches the prebuilt files of Mathlib and builds the tutorial against the pinned release of
+      # LMLCore. A pull request is checked by this step.
+      - name: Build
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          build: true
+          build-args: "--wfail"
+          lint: false
+          mk_all-check: false
+
+      - name: Generate the website
+        run: |
+          lake exe tutorial --output _out/site
+          mkdir -p _out/site/html-multi/static
+          cp LMLCoreTutorial/static_files/* _out/site/html-multi/static
+
+      - name: Upload the website
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _out/site/html-multi/
+
+      - name: Deploy to GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

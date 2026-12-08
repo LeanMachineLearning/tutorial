@@ -1,0 +1,31 @@
+name = "LMLCoreTutorial"
+defaultTargets = ["LMLCoreTutorial", "tutorial"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# LMLCore, pinned to a release. The releases of LMLCore are tagged with the version of Lean that
+# they use, which must also be the version in `lean-toolchain` and the version of Verso below.
+# Mathlib comes through LMLCore and Statlib, at the commit that the release pins.
+# LMLCore is required before Verso: Lake gives precedence to later requires for shared
+# dependencies, so Verso's `subverso` pin wins.
+[[require]]
+name = "LeanMachineLearning"
+git = "https://github.com/LeanMachineLearning/LML"
+rev = "v4.37.0-rc1"
+
+[[require]]
+name = "verso"
+git = "https://github.com/leanprover/verso"
+rev = "v4.37.0-rc1"
+
+[[lean_lib]]
+name = "LMLCoreTutorial"
+globs = ["LMLCoreTutorial.*"]
+
+[[lean_exe]]
+name = "tutorial"
+srcDir = "LMLCoreTutorial/"
+root = "Tutorial"
